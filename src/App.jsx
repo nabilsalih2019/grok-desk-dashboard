@@ -40,11 +40,14 @@ function App() {
 
   const fetchStatus = async () => {
     try {
-      const res = await fetch('/status.json?t=' + Date.now())
+      const base = import.meta.env.BASE_URL || '/grok-desk-dashboard/'
+      const res = await fetch(base + 'status.json?t=' + Date.now())
       if (!res.ok) throw new Error('status not found')
       const data = await res.json()
       setStatus(data)
-      if (Array.isArray(data.logs)) setLogs(data.logs)
+      if (Array.isArray(data.logs)) {
+        setLogs(data.logs.map(l => ({ ...l, time: l.time || new Date().toLocaleTimeString() })))
+      }
       setLoading(false)
     } catch (e) {
       console.error(e)
@@ -60,8 +63,8 @@ function App() {
   useEffect(() => {
     fetchPrices()
     fetchStatus()
-    const p = setInterval(fetchPrices, 10000)
-    const s = setInterval(fetchStatus, 20000)
+    const p = setInterval(fetchPrices, 8000)
+    const s = setInterval(fetchStatus, 12000)
     return () => { clearInterval(p); clearInterval(s) }
   }, [])
 
@@ -101,7 +104,7 @@ function App() {
         </div>
         <div className="metric-card">
           <div className="label">المصدر</div>
-          <div className="value neutral">GitHub + Hyperliquid</div>
+          <div className="value neutral">{loading ? '...' : 'Live'}</div>
         </div>
       </div>
 
@@ -129,12 +132,13 @@ function App() {
               </div>
             ))}
           </div>
-          <div className="update-note">كل 10 ثواني</div>
+          <div className="update-note">كل 8 ثواني</div>
         </div>
 
         <div className="panel log-panel">
           <h2>📝 Agent Log</h2>
           <div className="log-feed">
+            {logs.length === 0 && <div className="log-entry info">كايجيب اللوجات...</div>}
             {logs.map((log, idx) => (
               <div key={idx} className={`log-entry ${log.type || 'info'}`}>
                 <span className="log-time">{log.time}</span>
@@ -162,7 +166,7 @@ function App() {
         </div>
       </div>
 
-      <footer>GROK Trading Desk • كلشي على GitHub • Paper Mode</footer>
+      <footer>GROK Trading Desk • مربوط بـ status.json • Paper Mode</footer>
     </div>
   )
 }
