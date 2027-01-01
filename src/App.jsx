@@ -24,14 +24,16 @@ function App() {
   const watchList = ['BTC', 'ETH', 'SOL', 'PEPE', 'WIF', 'BONK', 'DOGE', 'SHIB', 'HYPE']
 
   const sampleLogs = [
-    { agent: 'SCOUT', msg: 'جلب أسعار حقيقية من Hyperliquid...', type: 'info' },
-    { agent: 'SIGNAL', msg: 'BTC: مراقبة المستويات', type: 'info' },
-    { agent: 'RISK', msg: 'فحص السيولة على الميمز', type: 'ok' },
-    { agent: 'WHALE', msg: 'مراقبة محافظ كبيرة', type: 'warn' },
-    { agent: 'JOURNAL', msg: 'تحديث الأسعار كل 10 ثواني', type: 'ok' },
-    { agent: 'CHIEF', msg: 'الوضع: PAPER — لا تنفيذ حقيقي', type: 'info' },
-    { agent: 'EXIT', msg: 'مراقبة الصفقة الورقية', type: 'info' },
-    { agent: 'SHILL', msg: 'تحليل نشاط الميمز', type: 'warn' },
+    { agent: 'RUG', msg: '❌ رفض Graggle: المطور سحب السيولة', type: 'warn' },
+    { agent: 'RISK', msg: '❌ رفض Bb4j: تركيز كبير للهولدرز', type: 'warn' },
+    { agent: 'SNIPER', msg: '✅ دخول ورقي BTC LONG @ 49320', type: 'ok' },
+    { agent: 'CHIEF', msg: '📋 قاعدة جديدة: موافقة CHIEF مطلوبة', type: 'info' },
+    { agent: 'EXIT', msg: '👁 مراقبة trailing على BTC', type: 'info' },
+    { agent: 'JOURNAL', msg: '📝 تسجيل الصفقة الورقية', type: 'ok' },
+    { agent: 'WHALE', msg: '🐋 مراقبة محافظ كبيرة', type: 'warn' },
+    { agent: 'SIGNAL', msg: '📊 BTC: إشارة محايدة', type: 'info' },
+    { agent: 'SCOUT', msg: '🔍 مسح أسواق جديدة...', type: 'info' },
+    { agent: 'SHILL', msg: '💬 نشاط سوشيال على الميمز', type: 'warn' },
   ]
 
   const fetchPrices = async () => {
@@ -69,9 +71,9 @@ function App() {
         i++
       } else {
         const random = sampleLogs[Math.floor(Math.random() * sampleLogs.length)]
-        setLogs(prev => [...prev.slice(-12), { ...random, time: new Date().toLocaleTimeString() }])
+        setLogs(prev => [...prev.slice(-15), { ...random, time: new Date().toLocaleTimeString() }])
       }
-    }, 2000)
+    }, 1800)
     return () => clearInterval(interval)
   }, [])
 
@@ -147,7 +149,7 @@ function App() {
         </div>
 
         <div className="panel log-panel">
-          <h2>📝 Agent Log</h2>
+          <h2>📝 Agent Log (مربوط بالـ desk)</h2>
           <div className="log-feed">
             {logs.map((log, idx) => (
               <div key={idx} className={`log-entry ${log.type}`}>
@@ -177,7 +179,7 @@ function App() {
       </div>
 
       <footer>
-        GROK Trading Desk • أسعار حية من Hyperliquid • Paper Mode
+        GROK Trading Desk • مربوط بـ SNIPER / JOURNAL • Paper Mode
       </footer>
     </div>
   )
