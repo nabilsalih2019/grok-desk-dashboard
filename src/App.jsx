@@ -5,6 +5,7 @@ function App() {
   const [time, setTime] = useState(new Date().toUTCString())
   const [logs, setLogs] = useState([])
   const [prices, setPrices] = useState({})
+  const [status, setStatus] = useState({ capital: 19.99, open_positions: 1, pnl: 0 })
   const [loading, setLoading] = useState(true)
   const logEndRef = useRef(null)
 
@@ -23,19 +24,6 @@ function App() {
 
   const watchList = ['BTC', 'ETH', 'SOL', 'PEPE', 'WIF', 'BONK', 'DOGE', 'SHIB', 'HYPE']
 
-  const sampleLogs = [
-    { agent: 'RUG', msg: '❌ رفض Graggle: المطور سحب السيولة', type: 'warn' },
-    { agent: 'RISK', msg: '❌ رفض Bb4j: تركيز كبير للهولدرز', type: 'warn' },
-    { agent: 'SNIPER', msg: '✅ دخول ورقي BTC LONG @ 49320', type: 'ok' },
-    { agent: 'CHIEF', msg: '📋 قاعدة جديدة: موافقة CHIEF مطلوبة', type: 'info' },
-    { agent: 'EXIT', msg: '👁 مراقبة trailing على BTC', type: 'info' },
-    { agent: 'JOURNAL', msg: '📝 تسجيل الصفقة الورقية', type: 'ok' },
-    { agent: 'WHALE', msg: '🐋 مراقبة محافظ كبيرة', type: 'warn' },
-    { agent: 'SIGNAL', msg: '📊 BTC: إشارة محايدة', type: 'info' },
-    { agent: 'SCOUT', msg: '🔍 مسح أسواق جديدة...', type: 'info' },
-    { agent: 'SHILL', msg: '💬 نشاط سوشيال على الميمز', type: 'warn' },
-  ]
-
   const fetchPrices = async () => {
     try {
       const res = await fetch('https://api.hyperliquid.xyz/info', {
@@ -45,9 +33,20 @@ function App() {
       })
       const data = await res.json()
       setPrices(data)
-      setLoading(false)
     } catch (e) {
       console.error('Price fetch error', e)
+    }
+  }
+
+  const fetchStatus = async () => {
+    try {
+      const res = await fetch('/status.json?t=' + Date.now())
+      const data = await res.json()
+      setStatus(data)
+      if (data.logs) setLogs(data.logs)
+      setLoading(false)
+    } catch (e) {
+      console.error('Status fetch error', e)
       setLoading(false)
     }
   }
@@ -59,22 +58,13 @@ function App() {
 
   useEffect(() => {
     fetchPrices()
+    fetchStatus()
     const priceInterval = setInterval(fetchPrices, 10000)
-    return () => clearInterval(priceInterval)
-  }, [])
-
-  useEffect(() => {
-    let i = 0
-    const interval = setInterval(() => {
-      if (i < sampleLogs.length) {
-        setLogs(prev => [...prev, { ...sampleLogs[i], time: new Date().toLocaleTimeString() }])
-        i++
-      } else {
-        const random = sampleLogs[Math.floor(Math.random() * sampleLogs.length)]
-        setLogs(prev => [...prev.slice(-15), { ...random, time: new Date().toLocaleTimeString() }])
-      }
-    }, 1800)
-    return () => clearInterval(interval)
+    const statusInterval = setInterval(fetchStatus, 15000)
+    return () => {
+      clearInterval(priceInterval)
+      clearInterval(statusInterval)
+    }
   }, [])
 
   useEffect(() => {
@@ -94,22 +84,22 @@ function App() {
     <div className="app">
       <header className="header">
         <h1>⚡ GROK TRADING DESK</h1>
-        <div className="status-badge paper">PAPER MODE</div>
+        <div className="status-badge paper">{status.mode || 'PAPER MODE'}</div>
         <div className="time">{time}</div>
       </header>
 
       <div className="metrics">
         <div className="metric-card">
           <div className="label">رأس المال</div>
-          <div className="value">$19.99</div>
+          <div className="value">${status.capital ?? '19.99'}</div>
         </div>
         <div className="metric-card">
           <div className="label">الصفقات المفتوحة</div>
-          <div className="value">1</div>
+          <div className="value">{status.open_positions ?? 1}</div>
         </div>
         <div className="metric-card">
           <div className="label">PnL غير محقق</div>
-          <div className="value positive">$0.00</div>
+          <div className="value positive">${status.pnl ?? '0.00'}</div>
         </div>
         <div className="metric-card">
           <div className="label">مصدر الأسعار</div>
@@ -149,10 +139,10 @@ function App() {
         </div>
 
         <div className="panel log-panel">
-          <h2>📝 Agent Log (مربوط بالـ desk)</h2>
+          <h2>📝 Agent Log (من status.json)</h2>
           <div className="log-feed">
             {logs.map((log, idx) => (
-              <div key={idx} className={`log-entry ${log.type}`}>
+              <div key={idx} className={`log-entry ${log.type || 'info'}`}>
                 <span className="log-time">{log.time}</span>
                 <span className="log-agent">{log.agent}</span>
                 <span className="log-msg">{log.msg}</span>
@@ -179,7 +169,7 @@ function App() {
       </div>
 
       <footer>
-        GROK Trading Desk • مربوط بـ SNIPER / JOURNAL • Paper Mode
+        GROK Trading Desk • يقرأ من status.json • Paper Mode
       </footer>
     </div>
   )
