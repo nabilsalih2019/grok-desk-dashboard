@@ -5,7 +5,7 @@ function App() {
   const [time, setTime] = useState(new Date().toUTCString())
   const [logs, setLogs] = useState([])
   const [prices, setPrices] = useState({})
-  const [status, setStatus] = useState({ capital: 19.99, open_positions: 1, pnl: 0 })
+  const [status, setStatus] = useState({ capital: 19.99, open_positions: 1, pnl: 0, mode: 'PAPER' })
   const [loading, setLoading] = useState(true)
   const logEndRef = useRef(null)
 
@@ -34,37 +34,35 @@ function App() {
       const data = await res.json()
       setPrices(data)
     } catch (e) {
-      console.error('Price fetch error', e)
+      console.error(e)
     }
   }
 
   const fetchStatus = async () => {
     try {
       const res = await fetch('/status.json?t=' + Date.now())
+      if (!res.ok) throw new Error('status not found')
       const data = await res.json()
       setStatus(data)
-      if (data.logs) setLogs(data.logs)
+      if (Array.isArray(data.logs)) setLogs(data.logs)
       setLoading(false)
     } catch (e) {
-      console.error('Status fetch error', e)
+      console.error(e)
       setLoading(false)
     }
   }
 
   useEffect(() => {
-    const timer = setInterval(() => setTime(new Date().toUTCString()), 1000)
-    return () => clearInterval(timer)
+    const t = setInterval(() => setTime(new Date().toUTCString()), 1000)
+    return () => clearInterval(t)
   }, [])
 
   useEffect(() => {
     fetchPrices()
     fetchStatus()
-    const priceInterval = setInterval(fetchPrices, 10000)
-    const statusInterval = setInterval(fetchStatus, 15000)
-    return () => {
-      clearInterval(priceInterval)
-      clearInterval(statusInterval)
-    }
+    const p = setInterval(fetchPrices, 10000)
+    const s = setInterval(fetchStatus, 20000)
+    return () => { clearInterval(p); clearInterval(s) }
   }, [])
 
   useEffect(() => {
@@ -84,14 +82,14 @@ function App() {
     <div className="app">
       <header className="header">
         <h1>⚡ GROK TRADING DESK</h1>
-        <div className="status-badge paper">{status.mode || 'PAPER MODE'}</div>
+        <div className="status-badge paper">{status.mode || 'PAPER'}</div>
         <div className="time">{time}</div>
       </header>
 
       <div className="metrics">
         <div className="metric-card">
           <div className="label">رأس المال</div>
-          <div className="value">${status.capital ?? '19.99'}</div>
+          <div className="value">${status.capital ?? 19.99}</div>
         </div>
         <div className="metric-card">
           <div className="label">الصفقات المفتوحة</div>
@@ -99,11 +97,11 @@ function App() {
         </div>
         <div className="metric-card">
           <div className="label">PnL غير محقق</div>
-          <div className="value positive">${status.pnl ?? '0.00'}</div>
+          <div className="value positive">${status.pnl ?? 0}</div>
         </div>
         <div className="metric-card">
-          <div className="label">مصدر الأسعار</div>
-          <div className="value neutral">{loading ? '...' : 'Hyperliquid'}</div>
+          <div className="label">المصدر</div>
+          <div className="value neutral">GitHub + Hyperliquid</div>
         </div>
       </div>
 
@@ -121,25 +119,21 @@ function App() {
         </div>
 
         <div className="panel markets">
-          <h2>📈 أسعار حقيقية (Hyperliquid)</h2>
+          <h2>📈 أسعار حقيقية</h2>
           <div className="markets-list">
-            {watchList.map(sym => {
-              const price = prices[sym]
-              const isMeme = ['PEPE', 'WIF', 'BONK', 'DOGE', 'SHIB'].includes(sym)
-              return (
-                <div key={sym} className={`market-row ${isMeme ? 'meme' : 'major'}`}>
-                  <span className="sym">{sym}</span>
-                  <span className="price">{price ? formatPrice(price) : '...'}</span>
-                  <span className="live-dot">●</span>
-                </div>
-              )
-            })}
+            {watchList.map(sym => (
+              <div key={sym} className={`market-row ${['PEPE','WIF','BONK','DOGE','SHIB'].includes(sym) ? 'meme' : 'major'}`}>
+                <span className="sym">{sym}</span>
+                <span className="price">{prices[sym] ? formatPrice(prices[sym]) : '...'}</span>
+                <span className="live-dot">●</span>
+              </div>
+            ))}
           </div>
-          <div className="update-note">يتحدث كل 10 ثواني</div>
+          <div className="update-note">كل 10 ثواني</div>
         </div>
 
         <div className="panel log-panel">
-          <h2>📝 Agent Log (من status.json)</h2>
+          <h2>📝 Agent Log</h2>
           <div className="log-feed">
             {logs.map((log, idx) => (
               <div key={idx} className={`log-entry ${log.type || 'info'}`}>
@@ -168,9 +162,7 @@ function App() {
         </div>
       </div>
 
-      <footer>
-        GROK Trading Desk • يقرأ من status.json • Paper Mode
-      </footer>
+      <footer>GROK Trading Desk • كلشي على GitHub • Paper Mode</footer>
     </div>
   )
 }
