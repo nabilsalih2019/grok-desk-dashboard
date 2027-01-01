@@ -1,0 +1,11 @@
+{
+  "capital": 19.99,
+  "mode": "PAPER",
+  "open_positions": 1,
+  "pnl": 0.00,
+  "logs": [
+    {"agent": "SNIPER", "msg": "دخول ورقي BTC @ 49320", "type": "ok", "time": "20:08"},
+    {"agent": "JOURNAL", "msg": "تسجيل الصفقة", "type": "info", "time": "20:08"},
+    {"agent": "CHIEF", "msg": "الوضع PAPER", "type": "info", "time": "20:08"}
+  ]
+}
